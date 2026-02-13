@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chat - Gym Health</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            /* Prevent body scroll */
+        }
+
+        /* Header */
+        .chat-header {
+            background: #fff;
+            padding: 10px 15px;
+            padding-top: max(10px, env(safe-area-inset-top));
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .user-info {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #eee;
+        }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .user-status {
+            font-size: 12px;
+            color: #888;
+        }
+
+        /* Messages Area */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #e5ddd5;
+            /* WhatsApp-ish background */
+        }
+
+        .message-bubble {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 15px;
+            line-height: 1.4;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message-sent {
+            align-self: flex-end;
+            background: #dcf8c6;
+            color: #000;
+            border-bottom-right-radius: 2px;
+        }
+
+        .message-received {
+            align-self: flex-start;
+            background: #fff;
+            color: #000;
+            border-bottom-left-radius: 2px;
+        }
+
+        .message-time {
+            font-size: 10px;
+            color: #999;
+            text-align: right;
+            margin-top: 4px;
+        }
+
+        /* Input Area */
+        .input-area {
+            background: #fff;
+            padding: 10px;
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 15px;
+            border-radius: 24px;
+            border: 1px solid #ddd;
+            font-size: 15px;
+            outline: none;
+            background: #f0f2f5;
+        }
+
+        .send-btn {
+            background: #0084ff;
+            color: #fff;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .send-btn:disabled {
+            background: #ccc;
+        }
+
+        .date-divider {
+            text-align: center;
+            margin: 10px 0;
+            position: relative;
+        }
+
+        .date-divider span {
+            background: #d1d7db;
+            color: #555;
+            padding: 4px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="chat-header">
+        <button class="back-btn" onclick="history.back()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+        </button>
+        <div class="user-info">
+            <img id="chatAvatar" src="images/default_avatar.png" class="avatar">
+            <div>
+                <div id="chatName" class="user-name">User</div>
+                <div id="chatStatus" class="user-status">Offline</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="chatContainer" class="chat-container">
+        <!-- Messages will be injected here -->
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="messageInput" class="message-input" placeholder="Type a message..." autocomplete="off">
+        <button id="sendBtn" class="send-btn" onclick="sendMessage()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+        </button>
+    </div>
+
+    <script src="database.js"></script>
+    <script>
+        const dbInstance = new GymDatabase();
+        const currentUser = dbInstance.getCurrentUser();
+        const urlParams = new URLSearchParams(window.location.search);
+        const friendEmail = urlParams.get('friend');
+
+        let pollingInterval;
+
+        if (!currentUser) window.location.href = 'index.html';
+        if (!friendEmail) {
+            alert('No user specified');
+            window.location.href = 'home.html';
+        }
+
+        // Initialize
+        (async () => {
+            try {
+                // Load friend details
+                const friend = await dbInstance.getPublicProfile(friendEmail);
+                document.getElementById('chatName').textContent = friend.name;
+                document.getElementById('chatStatus').textContent = friend.lastActive ? 'Active recently' : 'Offline';
+                if (friend.avatar) document.getElementById('chatAvatar').src = friend.avatar;
+
+                // Load messages
+                await loadMessages();
+                scrollToBottom();
+
+                // Start polling
+                pollingInterval = setInterval(loadMessages, 3000);
+
+            } catch (err) {
+                console.error(err);
+                alert('Failed to load chat');
+            }
+        })();
+
+        async function loadMessages() {
+            try {
+                const messages = await dbInstance.getMessages(friendEmail);
+                renderMessages(messages);
+            } catch (err) {
+                console.error('Poll error', err);
+            }
+        }
+
+        function renderMessages(messages) {
+            const container = document.getElementById('chatContainer');
+            // Simple robust rendering: clear and rebuild (optimized would be diffing)
+            // Storing scroll position to determine if we should auto-scroll
+            const isAtBottom = container.scrollHeight - container.scrollTop <= container.clientHeight + 100;
+
+            let html = '';
+            let lastDate = '';
+
+            messages.forEach(msg => {
+                const date = new Date(msg.timestamp);
+                const dateStr = date.toLocaleDateString();
+
+                if (dateStr !== lastDate) {
+                    html += `<div class="date-divider"><span>${dateStr}</span></div>`;
+                    lastDate = dateStr;
+                }
+
+                const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const isSent = msg.senderId === currentUser.email;
+
+                html += `
+                    <div class="message-bubble ${isSent ? 'message-sent' : 'message-received'}">
+                        ${escapeHtml(msg.text)}
+                        <div class="message-time">${timeStr}</div>
+                    </div>
+                `;
+            });
+
+            // check if content changed
+            if (container.innerHTML !== html) {
+                container.innerHTML = html;
+                if (isAtBottom) scrollToBottom();
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = ''; // optimistically clear
+
+            try {
+                await dbInstance.sendMessage(friendEmail, text);
+                loadMessages(); // reload immediately
+                scrollToBottom();
+            } catch (err) {
+                console.error(err);
+                alert('Failed to send');
+                input.value = text; // restore on fail
+            }
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('chatContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Enter key to send
+        document.getElementById('messageInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        // Cleanup
+        window.addEventListener('beforeunload', () => {
+            clearInterval(pollingInterval);
+        });
+
+    </script>
+</body>
+
+</html>

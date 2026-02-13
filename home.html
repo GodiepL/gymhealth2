@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Gym Health</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: #f8f8f8;
+            color: #000;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #fff;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #333 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-title {
+            font-size: 20px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #000;
+            line-height: 1.1;
+        }
+
+        .logo-subtitle {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #555;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            transition: color 0.2s;
+            writing-mode: horizontal-tb;
+            text-orientation: mixed;
+            white-space: nowrap;
+        }
+
+        .nav-time {
+            display: flex;
+            align-items: center;
+            font-family: 'Roboto', sans-serif;
+            font-weight: 500;
+            font-size: 14px;
+            color: #333;
+            margin-right: 20px;
+            padding: 6px 15px;
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 50px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .nav-time:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: #000;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #fff;
+            margin-bottom: 40px;
+        }
+
+        .hero-content h1 {
+            font-size: 48px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .hero-content p {
+            font-size: 18px;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        /* Dashboard Grid */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #000;
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #eee;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            border-color: #000;
+        }
+
+        .card-icon {
+            font-size: 40px;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        .card p {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: #000;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-radius: 30px;
+            text-align: center;
+            transition: opacity 0.2s;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            opacity: 0.8;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #000;
+            color: #000;
+        }
+
+        .btn-outline:hover {
+            background: #000;
+            color: #fff;
+            opacity: 1;
+        }
+
+        /* Fitness AI Modal */
+        .ai-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .ai-modal-content {
+            background: #fff;
+            width: 100%;
+            max-width: 500px;
+            height: 80vh;
+            max-height: 600px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .ai-modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ai-modal-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .ai-close-btn {
+            background: #f0f0f0;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ai-chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .ai-message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .ai-message-bot {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .ai-message-user {
+            background: #f0f0f0;
+            color: #000;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .ai-input-container {
+            padding: 16px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+
+        .ai-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 24px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .ai-input:focus {
+            border-color: #667eea;
+        }
+
+        .ai-send-btn {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ai-send-btn:hover {
+            opacity: 0.9;
+        }
+
+        .ai-typing {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+        }
+
+        .ai-typing span {
+            width: 8px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .ai-typing span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .ai-typing span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+            }
+
+            30% {
+                transform: translateY(-8px);
+            }
+        }
+
+        /* Hamburger Menu */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 5px;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: #333;
+            border-radius: 2px;
+            transition: 0.3s;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(10px, 10px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+                gap: 0;
+                flex-wrap: wrap;
+            }
+
+            .logo {
+                gap: 8px;
+            }
+
+            .logo-icon {
+                width: 36px;
+                height: 36px;
+            }
+
+            .logo-title {
+                font-size: 16px;
+            }
+
+            .logo-subtitle {
+                font-size: 8px;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .nav-links {
+                position: fixed;
+                left: 0;
+                top: 70px;
+                width: 100%;
+                flex-direction: column;
+                background: white;
+                display: none;
+                gap: 0;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                z-index: 99;
+                max-height: calc(100vh - 70px);
+                overflow-y: auto;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-link {
+                padding: 12px 20px;
+                border-bottom: 1px solid #f0f0f0;
+                font-size: 12px;
+                text-align: left;
+            }
+
+            .nav-time {
+                width: 100%;
+                flex-direction: column;
+                gap: 5px;
+                border-bottom: 1px solid #f0f0f0;
+                border-radius: 0;
+                padding: 12px 20px;
+                font-size: 10px;
+                background: transparent;
+                box-shadow: none;
+                border: none;
+                margin-right: 0;
+            }
+
+            .hero {
+                height: 250px;
+                margin-bottom: 30px;
+            }
+
+            .hero-content h1 {
+                font-size: 28px;
+                letter-spacing: 1px;
+            }
+
+            .hero-content p {
+                font-size: 14px;
+            }
+
+            .container {
+                padding: 0 15px 30px;
+            }
+
+            .section-title {
+                font-size: 18px;
+                margin-bottom: 20px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .card-icon {
+                font-size: 32px;
+            }
+
+            .card h2 {
+                font-size: 16px;
+            }
+
+            .card p {
+                font-size: 13px;
+            }
+
+            .btn {
+                padding: 10px 20px;
+                font-size: 12px;
+            }
+
+            .ai-modal-content {
+                width: 95%;
+                max-width: 100%;
+                height: 75vh;
+            }
+
+            .ai-modal-header h2 {
+                font-size: 16px;
+            }
+
+            .ai-chat-container {
+                padding: 15px;
+                gap: 10px;
+            }
+
+            .ai-message {
+                max-width: 90%;
+                font-size: 13px;
+                padding: 10px 14px;
+            }
+
+            .ai-input {
+                font-size: 14px;
+                padding: 10px 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                padding: 12px 15px;
+            }
+
+            .logo {
+                gap: 6px;
+            }
+
+            .logo-icon {
+                width: 32px;
+                height: 32px;
+            }
+
+            .logo-title {
+                font-size: 13px;
+            }
+
+            .logo-subtitle {
+                font-size: 7px;
+            }
+
+            .hamburger span {
+                width: 22px;
+                height: 2.5px;
+            }
+
+            .nav-links {
+                top: 60px;
+                padding-top: 0;
+            }
+
+            .nav-link {
+                padding: 10px 15px;
+                font-size: 11px;
+            }
+
+            .nav-time {
+                padding: 10px 15px;
+                font-size: 9px;
+            }
+
+            .hero {
+                height: 200px;
+                margin-bottom: 20px;
+            }
+
+            .hero-content h1 {
+                font-size: 22px;
+                letter-spacing: 0px;
+                margin-bottom: 5px;
+            }
+
+            .hero-content p {
+                font-size: 12px;
+            }
+
+            .container {
+                padding: 0 10px 20px;
+            }
+
+            .section-title {
+                font-size: 16px;
+                margin-bottom: 15px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .card {
+                padding: 15px;
+                border-radius: 8px;
+            }
+
+            .card-icon {
+                font-size: 28px;
+                margin-bottom: 10px;
+            }
+
+            .card h2 {
+                font-size: 14px;
+                margin-bottom: 10px;
+            }
+
+            .card p {
+                font-size: 12px;
+                margin-bottom: 15px;
+            }
+
+            .btn {
+                padding: 10px 16px;
+                font-size: 11px;
+                border-radius: 25px;
+            }
+
+            .ai-modal-content {
+                width: 98%;
+                max-width: 100%;
+                height: 80vh;
+                max-height: 500px;
+                border-radius: 12px;
+            }
+
+            .ai-modal-header {
+                padding: 12px 15px;
+            }
+
+            .ai-modal-header h2 {
+                font-size: 14px;
+            }
+
+            .ai-close-btn {
+                width: 28px;
+                height: 28px;
+                font-size: 18px;
+            }
+
+            .ai-chat-container {
+                padding: 12px;
+                gap: 8px;
+            }
+
+            .ai-message {
+                max-width: 92%;
+                font-size: 12px;
+                padding: 8px 12px;
+            }
+
+            .ai-input-container {
+                padding: 12px 15px;
+                gap: 8px;
+            }
+
+            .ai-input {
+                font-size: 13px;
+                padding: 10px 12px;
+            }
+
+            .ai-send-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="home.html" class="logo">
+            <div class="logo-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6.5 6.5h11v11h-11z" fill="none" />
+                    <path d="M17.5 12h3M3.5 12h3M12 3.5v3M12 17.5v3" />
+                    <circle cx="12" cy="12" r="3" fill="#fff" stroke="none" />
+                </svg>
+            </div>
+            <div class="logo-text">
+                <span class="logo-title" data-lang="app_name">GYM HEALTH</span>
+                <span class="logo-subtitle">FITNESS TRACKER</span>
+            </div>
+        </a>
+        <button class="hamburger" id="mobileMenuBtn" onclick="toggleMobileMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="nav-links" id="navLinks">
+            <div id="clock" class="nav-time">00:00:00</div>
+            <a href="home.html" class="nav-link active" data-lang="nav_home">Home</a>
+            <a href="friends.html" class="nav-link" data-lang="nav_friends">Friends<span id="friendRequestBadge"
+                    style="display:none;background:#ef4444;color:#fff;font-size:11px;padding:2px 6px;border-radius:10px;margin-left:5px;"></span></a>
+            <a href="profile.html" class="nav-link" data-lang="nav_profile">Profile</a>
+            <a href="#" onclick="logout()" class="nav-link" data-lang="nav_logout">Logout</a>
+            <select id="languageSelect" onchange="changeLanguage(this.value)"
+                style="padding: 5px 10px; border-radius: 20px; border: 1px solid #ddd; background: #fff; cursor: pointer; font-size: 13px; font-weight: 500;">
+                <option value="en">EN</option>
+                <option value="zh">中文</option>
+            </select>
+        </div>
+    </nav>
+
+
+    <div class="hero">
+        <div class="hero-content">
+            <h1 id="welcomeTitle" data-lang="home_hero_title">UNLEASH YOUR POTENTIAL</h1>
+            <p data-lang="home_hero_subtitle">Your fitness journey starts here.</p>
+        </div>
+    </div>
+
+    <!-- Instagram-like Stories Bar -->
+    <div id="storiesBar" style="max-width:1200px;margin:0 auto 30px auto;padding:0 20px;overflow-x:auto;">
+        <div style="display:flex;gap:18px;align-items:flex-end;padding:18px 0;">
+            <!-- Stories will be injected here -->
+        </div>
+    </div>
+
+    <div class="container">
+            <script>
+            // --- Stories Bar ---
+            async function renderStoriesBar() {
+                const bar = document.querySelector('#storiesBar > div');
+                bar.innerHTML = '';
+                // Fetch stories from API (show only not expired)
+                let stories = [];
+                try {
+                    const res = await fetch('/api/stories');
+                    stories = await res.json();
+                } catch (e) {}
+                // Get unique users, latest story per user
+                const userStories = {};
+                stories.forEach(story => {
+                    if (!userStories[story.userId] || new Date(story.timestamp) > new Date(userStories[story.userId].timestamp)) {
+                        userStories[story.userId] = story;
+                    }
+                });
+                // Current user first (add story)
+                const currentUser = dbInstance.getCurrentUser();
+                bar.innerHTML += `
+                    <div style="display:flex;flex-direction:column;align-items:center;cursor:pointer;" onclick="openCreateStoryModal()">
+                        <div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;position:relative;">
+                            <img src="${currentUser?.avatar||'images/default_avatar.png'}" style="width:60px;height:60px;border-radius:50%;border:3px solid #fff;object-fit:cover;background:#eee;">
+                            <div style="position:absolute;bottom:0;right:0;width:22px;height:22px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #667eea;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            </div>
+                        </div>
+                        <span style="font-size:12px;margin-top:6px;font-weight:500;max-width:70px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Your Story</span>
+                    </div>
+                `;
+                // Other users' stories
+                Object.values(userStories).forEach(story => {
+                    bar.innerHTML += `
+                        <div style="display:flex;flex-direction:column;align-items:center;cursor:pointer;" onclick="viewStory('${story.id}')">
+                            <div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#ff512f,#dd2476);display:flex;align-items:center;justify-content:center;">
+                                <img src="${story.avatar||'images/default_avatar.png'}" style="width:60px;height:60px;border-radius:50%;border:3px solid #fff;object-fit:cover;background:#eee;">
+                            </div>
+                            <span style="font-size:12px;margin-top:6px;font-weight:500;max-width:70px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${story.username||'User'}</span>
+                        </div>
+                    `;
+                });
+            }
+
+            // Show story modal
+            function viewStory(storyId) {
+                // For demo: just alert, you can implement a modal with image/video
+                window.location.href = `moment.html?story=${storyId}`;
+            }
+
+            // Show create story modal
+            function openCreateStoryModal() {
+                window.location.href = 'moment.html?createStory=1';
+            }
+
+            window.addEventListener('DOMContentLoaded', renderStoriesBar);
+            </script>
+        <h2 class="section-title" data-lang="label_dashboard">Dashboard</h2>
+        <div class="dashboard-grid">
+
+
+            <!-- Health Calculator (Placeholder for future features) -->
+            <div class="card">
+                <div class="card-icon">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="2" width="16" height="20" rx="2" />
+                        <line x1="8" x2="16" y1="6" y2="6" />
+                        <line x1="16" x2="16" y1="18" y2="14" />
+                        <line x1="12" x2="12" y1="18" y2="14" />
+                        <line x1="8" x2="8" y1="18" y2="14" />
+                        <line x1="8" x2="16" y1="10" y2="10" />
+                    </svg>
+                </div>
+                <h2 data-lang="card_calc_title">Health Calculator</h2>
+                <p data-lang="card_calc_desc">Calculate your BMI, BMR, and daily calorie needs to stay on track with
+                    your goals.</p>
+                <a href="calculator.html" class="btn btn-outline" data-lang="btn_open_calc">Open
+                    Calculator</a>
+            </div>
+
+            <!-- Workout Tracker (Placeholder) -->
+            <div class="card">
+                <div class="card-icon">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 7h12a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v0a4 4 0 0 1 4-4Z" />
+                        <path d="M6 7V4" />
+                        <path d="M18 7V4" />
+                        <path d="M6 15v3" />
+                        <path d="M18 15v3" />
+                    </svg>
+                </div>
+                <h2 data-lang="card_log_title">Workout Log</h2>
+                <p data-lang="card_log_desc">Track your daily workouts, sets, and reps. Consistency is key to progress.
+                </p>
+                <a href="workout_log.html" class="btn btn-outline" data-lang="btn_view_log">View Log</a>
+            </div>
+
+            <!-- Moments -->
+            <div class="card">
+                <div class="card-icon">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                        <circle cx="12" cy="13" r="4" />
+                    </svg>
+                </div>
+                <h2 data-lang="card_moments_title">Moments</h2>
+                <p data-lang="card_moments_desc">Share your workout photos and lifestyle updates with the community.</p>
+                <a href="moment.html" class="btn btn-outline" data-lang="btn_view_moments">Open Moments</a>
+            </div>
+
+            <!-- Fitness AI -->
+            <div class="card">
+                <div class="card-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z" />
+                        <path d="M7.5 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z" fill="white" />
+                        <path d="M16.5 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z" fill="white" />
+                        <path d="M9 18h6" />
+                    </svg>
+                </div>
+                <h2 data-lang="card_ai_title">Fitness AI</h2>
+                <p data-lang="card_ai_desc">Ask questions about workouts, nutrition, and get personalized fitness
+                    advice.</p>
+                <button class="btn btn-outline" onclick="openFitnessAI()" data-lang="btn_ask_ai">Ask AI</button>
+            </div>
+
+        </div>
+
+        <!-- Fitness AI Modal -->
+        <div id="fitnessAIModal" class="ai-modal" style="display: none;">
+            <div class="ai-modal-content">
+                <div class="ai-modal-header">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div
+                            style="width: 36px; height: 36px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                <path
+                                    d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2z" />
+                            </svg>
+                        </div>
+                        <h2 data-lang="ai_title">Fitness AI Assistant</h2>
+                    </div>
+                    <button class="ai-close-btn" onclick="closeFitnessAI()">&times;</button>
+                </div>
+                <div class="ai-chat-container" id="aiChatContainer">
+                    <div class="ai-message ai-message-bot">
+                        <span data-lang="ai_welcome">Hi! I'm your Fitness AI assistant. Ask me anything about workouts,
+                            nutrition, exercises, or fitness tips!</span>
+                    </div>
+                </div>
+                <div class="ai-input-container">
+                    <input type="text" id="aiInput" class="ai-input" data-lang-placeholder="ai_placeholder"
+                        placeholder="Ask about fitness..." onkeydown="if(event.key==='Enter')sendAIMessage()">
+                    <button class="ai-send-btn" onclick="sendAIMessage()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check Authentication (dbInstance is init below, but script runs top down. Wait for DOM or move init up)
+        // Actually, since we have script defer/async issues or order, best to ensure DB is available.
+        // We will move the DB init to top of script or assume previous include order.
+    </script>
+    <script src="translations.js"></script>
+    <script src="database.js"></script>
+    <script>
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('navLinks');
+            const hamburger = document.getElementById('mobileMenuBtn');
+            navLinks.classList.toggle('active');
+            hamburger.classList.toggle('active');
+        }
+
+        // Close menu when clicking on a link
+        window.addEventListener('DOMContentLoaded', () => {
+            const navLinks = document.getElementById('navLinks');
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            if (navLinks && mobileMenuBtn) {
+                navLinks.querySelectorAll('.nav-link').forEach(link => {
+                    link.addEventListener('click', () => {
+                        navLinks.classList.remove('active');
+                        mobileMenuBtn.classList.remove('active');
+                    });
+                });
+            }
+        });
+
+        // Init DB
+        const dbInstance = new GymDatabase();
+
+        // Translation Support
+        function changeLanguage(lang) {
+            localStorage.setItem('appLanguage', lang);
+            document.documentElement.lang = lang;
+            applyTranslations();
+            updateAdminLink(); // Update dynamic link
+        }
+
+        function applyTranslations() {
+            const lang = localStorage.getItem('appLanguage') || 'en';
+            const t = translations[lang] || translations['en'];
+
+            document.querySelectorAll('[data-lang]').forEach(el => {
+                const key = el.getAttribute('data-lang');
+                if (t[key]) el.textContent = t[key];
+            });
+        }
+
+        function updateAdminLink() {
+            const currentUser = dbInstance.getCurrentUser();
+            if (currentUser && currentUser.isAdmin) {
+                const lang = localStorage.getItem('appLanguage') || 'en';
+                const t = translations[lang] || translations['en'];
+
+                const navLinks = document.querySelector('.nav-links');
+                let adminLink = document.getElementById('admin-link');
+
+                if (!adminLink) {
+                    adminLink = document.createElement('a');
+                    adminLink.id = 'admin-link';
+                    adminLink.className = 'nav-link';
+                    adminLink.style.color = '#ffc107';
+                    adminLink.href = 'admin.html';
+                    navLinks.appendChild(adminLink);
+                }
+
+                adminLink.textContent = lang === 'en' ? 'ADMIN' : '管理员';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedLang = localStorage.getItem('appLanguage') || 'en';
+            document.getElementById('languageSelect').value = savedLang;
+            applyTranslations();
+            updateAdminLink();
+        });
+
+        // Check Authentication
+        const currentUser = dbInstance.getCurrentUser();
+        if (!currentUser) {
+            window.location.href = 'index.html';
+        }
+
+        // Check friend requests for badge
+        async function checkFriendRequests() {
+            if (!currentUser) return;
+            try {
+                const res = await fetch(`/api/friends/requests/${currentUser.email}`);
+                const requests = await res.json();
+                const badge = document.getElementById('friendRequestBadge');
+                if (badge && requests.length > 0) {
+                    badge.textContent = requests.length;
+                    badge.style.display = 'inline';
+                } else if (badge) {
+                    badge.style.display = 'none';
+                }
+            } catch (err) { }
+        }
+        checkFriendRequests();
+        setInterval(checkFriendRequests, 30000);
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                dbInstance.logout();
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+    <script>
+        // Init DB for Timezone
+        // dbInstance already init above
+
+        function updateTime() {
+            const now = new Date();
+            const timeZone = dbInstance.getUserTimeZone();
+
+            // Format Date: "Mon, Jan 11"
+            const dateOptions = { weekday: 'short', month: 'short', day: 'numeric', timeZone: timeZone };
+            const dateString = now.toLocaleDateString('en-US', dateOptions);
+
+            // Format Time: "06:05:00 PM"
+            const timeOptions = {
+                hour12: true,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                timeZone: timeZone
+            };
+            const timeString = now.toLocaleTimeString('en-US', timeOptions);
+
+            const clock = document.getElementById('clock');
+            if (clock) {
+                // Clean text design
+                clock.innerHTML = `<span style="color:#666; font-weight:500;">${dateString}</span> <span style="margin: 0 8px; color:#ddd;">|</span> <span style="font-weight:700; color:#000;">${timeString}</span>`;
+            }
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Fitness AI Functions
+        function openFitnessAI() {
+            document.getElementById('fitnessAIModal').style.display = 'flex';
+            document.getElementById('aiInput').focus();
+        }
+
+        function closeFitnessAI() {
+            document.getElementById('fitnessAIModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('fitnessAIModal').addEventListener('click', (e) => {
+            if (e.target.id === 'fitnessAIModal') closeFitnessAI();
+        });
+
+        async function sendAIMessage() {
+            const input = document.getElementById('aiInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const container = document.getElementById('aiChatContainer');
+
+            // Add user message
+            container.innerHTML += `<div class="ai-message ai-message-user">${escapeHtml(message)}</div>`;
+            input.value = '';
+
+            // Add typing indicator
+            const typingId = 'typing-' + Date.now();
+            container.innerHTML += `<div class="ai-message ai-message-bot" id="${typingId}"><div class="ai-typing"><span></span><span></span><span></span></div></div>`;
+            container.scrollTop = container.scrollHeight;
+
+            // Try real AI first, fallback to local
+            try {
+                const response = await getAIResponse(message);
+                document.getElementById(typingId).innerHTML = response;
+            } catch (err) {
+                console.log('Using local AI fallback');
+                const response = getFitnessAIResponse(message);
+                document.getElementById(typingId).innerHTML = response;
+            }
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Chat history for context
+        let chatHistory = [];
+
+        async function getAIResponse(message) {
+            const lang = localStorage.getItem('appLanguage') || 'en';
+            const systemPrompt = lang === 'zh'
+                ? '你是一个专业、友好、耐心的健身AI助手。你擅长回答关于健身、营养、训练、减肥、增肌等问题。请用简洁但详细的方式回答，给出具体的建议和动作指导。保持鼓励和支持的态度。'
+                : 'You are a professional, friendly, and patient fitness AI assistant. You specialize in answering questions about fitness, nutrition, training, weight loss, muscle building, and exercise techniques. Give detailed but concise answers with specific advice and exercise guidance. Be encouraging and supportive.';
+
+            chatHistory.push({ role: 'user', content: message });
+
+            // Keep only last 10 messages for context
+            if (chatHistory.length > 10) {
+                chatHistory = chatHistory.slice(-10);
+            }
+
+            const response = await fetch('/api/ai/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    messages: [
+                        { role: 'system', content: systemPrompt },
+                        ...chatHistory
+                    ]
+                })
+            });
+
+            if (!response.ok) throw new Error('AI API failed');
+
+            const data = await response.json();
+            const aiMessage = data.message || data.choices?.[0]?.message?.content;
+
+            if (aiMessage) {
+                chatHistory.push({ role: 'assistant', content: aiMessage });
+                return aiMessage;
+            }
+            throw new Error('No response');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function getFitnessAIResponse(question) {
+            const q = question.toLowerCase();
+            const lang = localStorage.getItem('appLanguage') || 'en';
+
+            // Fitness knowledge base
+            const responses = {
+                // Weight loss
+                'lose weight': lang === 'zh'
+                    ? '减肥的关键是热量赤字。建议：1) 每天减少300-500卡路里摄入 2) 增加有氧运动如跑步、游泳 3) 多吃蛋白质和蔬菜 4) 保证充足睡眠 5) 多喝水'
+                    : 'To lose weight effectively: 1) Create a calorie deficit of 300-500 calories/day 2) Do cardio 3-4 times weekly 3) Eat more protein and vegetables 4) Get 7-8 hours of sleep 5) Stay hydrated with 2-3L of water daily',
+
+                // Muscle building
+                'build muscle': lang === 'zh'
+                    ? '增肌要点：1) 每周训练3-5次，每个肌群训练2次 2) 蛋白质摄入每公斤体重1.6-2.2克 3) 渐进式超负荷训练 4) 保证充足休息 5) 热量略有盈余'
+                    : 'To build muscle: 1) Train 3-5 times weekly, hitting each muscle 2x 2) Eat 1.6-2.2g protein per kg bodyweight 3) Progressive overload - increase weight/reps 4) Rest 7-8 hours 5) Eat in a slight calorie surplus',
+
+                // Protein
+                'protein': lang === 'zh'
+                    ? '蛋白质来源推荐：鸡胸肉、鱼肉、鸡蛋、豆腐、希腊酸奶、乳清蛋白。建议每餐摄入20-40克蛋白质，训练后30分钟内补充效果最佳。'
+                    : 'Great protein sources: chicken breast, fish, eggs, tofu, Greek yogurt, whey protein. Aim for 20-40g per meal. Post-workout protein within 30 mins helps muscle recovery.',
+
+                // Cardio
+                'cardio': lang === 'zh'
+                    ? '有氧运动建议：1) LISS（低强度稳态）如快走30-60分钟 2) HIIT高强度间歇训练20-30分钟 3) 每周3-5次 4) 结合力量训练效果更佳'
+                    : 'Cardio recommendations: 1) LISS - walking/jogging for 30-60 mins 2) HIIT - 20-30 mins of intervals 3) 3-5 sessions weekly 4) Combine with strength training for best results',
+
+                // Rest/Recovery
+                'rest': lang === 'zh'
+                    ? '恢复很重要！1) 每个肌群训练后休息48-72小时 2) 睡眠7-9小时 3) 拉伸和泡沫轴放松 4) 营养要跟上 5) 每4-6周安排减负周'
+                    : 'Recovery is crucial! 1) Rest muscle groups 48-72 hours between training 2) Sleep 7-9 hours 3) Stretch and foam roll 4) Proper nutrition 5) Take a deload week every 4-6 weeks',
+
+                // Abs
+                'abs': lang === 'zh'
+                    ? '腹肌训练：1) 腹肌每周可训练2-3次 2) 包括卷腹、平板支撑、悬垂举腿 3) 腹肌显现需要低体脂（男性10-15%，女性18-22%）4) 饮食控制是关键'
+                    : 'For visible abs: 1) Train abs 2-3x weekly 2) Do crunches, planks, leg raises 3) Low body fat needed (10-15% men, 18-22% women) 4) Diet is key - abs are made in the kitchen!',
+
+                // Beginner
+                'beginner': lang === 'zh'
+                    ? '新手建议：1) 从全身训练开始，每周3次 2) 先学正确动作，重量从轻开始 3) 复合动作为主（深蹲、硬拉、推举）4) 每次训练45-60分钟 5) 持之以恒最重要'
+                    : 'Beginner tips: 1) Start with full-body workouts 3x/week 2) Master form first, start light 3) Focus on compound movements (squats, deadlifts, presses) 4) Keep sessions 45-60 mins 5) Consistency is key!',
+
+                // Stretching
+                'stretch': lang === 'zh'
+                    ? '拉伸建议：1) 训练前动态拉伸5-10分钟 2) 训练后静态拉伸10-15分钟 3) 每个部位保持20-30秒 4) 瑜伽也是很好的选择'
+                    : 'Stretching tips: 1) Dynamic stretches before workout 5-10 mins 2) Static stretches after workout 10-15 mins 3) Hold each stretch 20-30 seconds 4) Yoga is great for flexibility',
+
+                // Biceps
+                'bicep': lang === 'zh'
+                    ? '二头肌训练：1) 杠铃弯举 3-4组x8-12次 2) 哑铃交替弯举 3组x10-12次 3) 锤式弯举 3组x10-12次 4) 集中弯举 3组x12-15次 5) 每周训练2次，注意离心收缩'
+                    : 'Biceps training: 1) Barbell curls 3-4 sets x 8-12 reps 2) Alternating dumbbell curls 3x10-12 3) Hammer curls 3x10-12 4) Concentration curls 3x12-15. Train 2x/week, focus on slow negatives!',
+
+                // Triceps
+                'tricep': lang === 'zh'
+                    ? '三头肌训练：1) 窄距卧推 3-4组x8-10次 2) 绳索下压 3组x12-15次 3) 过头臂屈伸 3组x10-12次 4) 双杠臂屈伸 3组x8-12次 5) 三头肌占手臂2/3，别忽视！'
+                    : 'Triceps training: 1) Close-grip bench press 3-4x8-10 2) Rope pushdowns 3x12-15 3) Overhead extensions 3x10-12 4) Dips 3x8-12. Triceps make up 2/3 of arm size - don\'t neglect them!',
+
+                // Chest
+                'chest': lang === 'zh'
+                    ? '胸肌训练：1) 平板卧推 4组x6-10次 2) 上斜哑铃卧推 3组x8-12次 3) 双杠臂屈伸 3组x8-12次 4) 龙门架夹胸 3组x12-15次 5) 注意胸肌发力感受'
+                    : 'Chest training: 1) Flat bench press 4x6-10 2) Incline dumbbell press 3x8-12 3) Dips 3x8-12 4) Cable flyes 3x12-15. Focus on mind-muscle connection and full range of motion!',
+
+                // Back
+                'back': lang === 'zh'
+                    ? '背部训练：1) 硬拉 4组x5-8次 2) 引体向上 3-4组x6-12次 3) 杠铃划船 3组x8-10次 4) 坐姿划船 3组x10-12次 5) 高位下拉 3组x10-12次'
+                    : 'Back training: 1) Deadlifts 4x5-8 2) Pull-ups 3-4x6-12 3) Barbell rows 3x8-10 4) Seated cable rows 3x10-12 5) Lat pulldowns 3x10-12. Squeeze your shoulder blades together!',
+
+                // Shoulders
+                'shoulder': lang === 'zh'
+                    ? '肩部训练：1) 过头推举 4组x6-10次 2) 侧平举 3组x12-15次 3) 俯身飞鸟 3组x12-15次 4) 前平举 3组x12次 5) 面拉 3组x15次。注意肩关节热身！'
+                    : 'Shoulder training: 1) Overhead press 4x6-10 2) Lateral raises 3x12-15 3) Rear delt flyes 3x12-15 4) Front raises 3x12 5) Face pulls 3x15. Warm up rotator cuffs first!',
+
+                // Legs
+                'leg': lang === 'zh'
+                    ? '腿部训练：1) 深蹲 4组x6-10次 2) 腿举 3组x10-12次 3) 罗马尼亚硬拉 3组x8-12次 4) 腿弯举 3组x10-12次 5) 小腿提踵 4组x15-20次。腿是基础！'
+                    : 'Leg training: 1) Squats 4x6-10 2) Leg press 3x10-12 3) Romanian deadlifts 3x8-12 4) Leg curls 3x10-12 5) Calf raises 4x15-20. Never skip leg day - it boosts overall growth!',
+
+                // Squat
+                'squat': lang === 'zh'
+                    ? '深蹲技巧：1) 双脚与肩同宽或略宽 2) 脚尖略微外八 3) 保持核心收紧 4) 膝盖跟着脚尖方向 5) 蹲至大腿与地面平行或更低 6) 重心在脚中后部'
+                    : 'Squat tips: 1) Feet shoulder-width or slightly wider 2) Toes pointed slightly out 3) Keep core braced 4) Knees track over toes 5) Go at least parallel 6) Weight on mid-foot to heels. Start with bodyweight to master form!',
+
+                // Deadlift
+                'deadlift': lang === 'zh'
+                    ? '硬拉技巧：1) 杠铃贴近小腿 2) 臀部向后推 3) 背部保持中立 4) 拉起时臀部和肩同时上升 5) 顶峰时髋部锁定 6) 不要圆背！'
+                    : 'Deadlift tips: 1) Bar close to shins 2) Push hips back 3) Keep back neutral 4) Drive through heels 5) Lock out hips at top 6) Never round your back! Start light and perfect form first.',
+
+                // Bench press
+                'bench': lang === 'zh'
+                    ? '卧推技巧：1) 肩胛骨收紧下沉 2) 建立足弓 3) 杠铃下放至胸部中下方 4) 手肘约45度角 5) 推起时用力收缩胸肌 6) 保持全程控制'
+                    : 'Bench press tips: 1) Retract and depress shoulder blades 2) Arch your back slightly 3) Lower bar to mid-lower chest 4) Elbows at ~45 degrees 5) Push through chest 6) Control the weight throughout!',
+
+                // Default
+                'default': lang === 'zh'
+                    ? '我可以回答关于：减肥、增肌、蛋白质摄入、有氧运动、各部位训练（胸、背、肩、腿、手臂）、深蹲、硬拉、卧推等问题。请问您想了解什么？'
+                    : 'I can help with: weight loss, muscle building, protein, cardio, training specific muscles (chest, back, shoulders, legs, arms), squats, deadlifts, bench press, and more. What would you like to know?'
+            };
+
+            // Match question to response
+            for (const [key, response] of Object.entries(responses)) {
+                if (key !== 'default' && q.includes(key)) {
+                    return response;
+                }
+            }
+
+            // Check for English keywords
+            if (q.includes('arm') || q.includes('bicep') || q.includes('curl')) return responses['bicep'];
+            if (q.includes('tricep')) return responses['tricep'];
+            if (q.includes('chest') || q.includes('pec')) return responses['chest'];
+            if (q.includes('back') || q.includes('lat') || q.includes('pull')) return responses['back'];
+            if (q.includes('shoulder') || q.includes('delt')) return responses['shoulder'];
+            if (q.includes('leg') || q.includes('quad') || q.includes('hamstring')) return responses['leg'];
+            if (q.includes('squat')) return responses['squat'];
+            if (q.includes('deadlift')) return responses['deadlift'];
+            if (q.includes('bench') || q.includes('press')) return responses['bench'];
+
+            // Check for Chinese keywords
+            if (q.includes('减肥') || q.includes('瘦')) return responses['lose weight'];
+            if (q.includes('增肌') || q.includes('肌肉')) return responses['build muscle'];
+            if (q.includes('蛋白')) return responses['protein'];
+            if (q.includes('有氧') || q.includes('跑步')) return responses['cardio'];
+            if (q.includes('休息') || q.includes('恢复')) return responses['rest'];
+            if (q.includes('腹肌') || q.includes('肚子')) return responses['abs'];
+            if (q.includes('新手') || q.includes('初学')) return responses['beginner'];
+            if (q.includes('拉伸') || q.includes('柔韧')) return responses['stretch'];
+            if (q.includes('二头') || q.includes('手臂')) return responses['bicep'];
+            if (q.includes('三头')) return responses['tricep'];
+            if (q.includes('胸')) return responses['chest'];
+            if (q.includes('背')) return responses['back'];
+            if (q.includes('肩')) return responses['shoulder'];
+            if (q.includes('腿') || q.includes('深蹲')) return responses['leg'];
+            if (q.includes('硬拉')) return responses['deadlift'];
+            if (q.includes('卧推')) return responses['bench'];
+
+            return responses['default'];
+        }
+
+
+    </script>
+
+
+
+    <script src="chat-widget.js"></script>
+</body>
+
+</html>

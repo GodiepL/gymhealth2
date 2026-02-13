@@ -1,0 +1,1677 @@
+                        <style>
+                        /* Responsive Location Tracker Styles */
+                        #locationTrackerContainer {
+                            background: #f9f9f9;
+                            border-radius: 8px;
+                            padding: 12px 10px 10px 10px;
+                            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+                            max-width: 420px;
+                        }
+                        #locationTrackerContainer label {
+                            font-size: 1.08em;
+                        }
+                        #locationTrackerContainer .btn-add {
+                            min-width: 70px;
+                            font-size: 1em;
+                            padding: 6px 16px;
+                        }
+                        #locationTrackerContainer span {
+                            font-size: 1.08em;
+                        }
+                        @media (max-width: 600px) {
+                            #locationTrackerContainer {
+                                max-width: 100%;
+                                padding: 10px 4px 8px 4px;
+                            }
+                            #locationTrackerContainer .btn-add {
+                                font-size: 0.98em;
+                                padding: 6px 8px;
+                            }
+                            #locationTrackerContainer span {
+                                font-size: 1em;
+                            }
+                        }
+                        </style>
+
+<!-- The JavaScript code that was previously at the top is now moved to the end of the body for correct execution. -->
+
+    <!-- Location Tracker Logic (fixed and integrated) -->
+    <script>
+    function addTapOrClickListener(el, handler) {
+        if (!el) return;
+        el.addEventListener('click', handler);
+        el.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            handler();
+        }, { passive: false });
+    }
+    window.addEventListener('DOMContentLoaded', function() {
+        // Only run if tracker exists
+        const startBtn = document.getElementById('startTrackerBtn');
+        const stopBtn = document.getElementById('stopTrackerBtn');
+        const statusText = document.getElementById('trackerStatusText');
+        const timeEl = document.getElementById('trackerTime');
+        const distEl = document.getElementById('trackerDistance');
+        if (!startBtn || !stopBtn) return;
+
+        let tracking = false;
+        let startTime = null;
+        let timerInterval = null;
+        let lastPosition = null;
+        let totalDistance = 0;
+        let watchId = null;
+
+        addTapOrClickListener(startBtn, () => {
+            if (!navigator.geolocation) {
+                statusText.textContent = 'Geolocation not supported';
+                return;
+            }
+            tracking = true;
+            startTime = Date.now();
+            totalDistance = 0;
+            lastPosition = null;
+            statusText.textContent = 'Tracking...';
+            timeEl.textContent = '00:00';
+            distEl.textContent = '0.00 km';
+            startBtn.style.display = 'none';
+            stopBtn.style.display = 'inline-block';
+
+            timerInterval = setInterval(() => {
+                if (tracking && startTime) {
+                    const elapsed = Date.now() - startTime;
+                    timeEl.textContent = formatDuration(elapsed);
+                }
+            }, 1000);
+
+            watchId = navigator.geolocation.watchPosition(
+                (pos) => {
+                    const { latitude, longitude } = pos.coords;
+                    if (lastPosition) {
+                        const d = haversine(lastPosition.lat, lastPosition.lon, latitude, longitude);
+                        if (d > 0.005) {
+                            totalDistance += d;
+                            distEl.textContent = totalDistance.toFixed(2) + ' km';
+                        }
+                    }
+                    lastPosition = { lat: latitude, lon: longitude };
+                },
+                (err) => {
+                    statusText.textContent = 'Location error';
+                },
+                { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+            );
+        });
+
+        addTapOrClickListener(stopBtn, async () => {
+            if (!tracking) return;
+            tracking = false;
+            stopBtn.style.display = 'none';
+            startBtn.style.display = 'inline-block';
+            statusText.textContent = 'Stopped';
+            if (timerInterval) clearInterval(timerInterval);
+            if (watchId) navigator.geolocation.clearWatch(watchId);
+
+            // Save tracked data to form fields
+            const elapsed = startTime ? Math.floor((Date.now() - startTime) / 1000 / 60) : 0; // minutes
+            const distance = totalDistance.toFixed(2);
+            document.getElementById('exDuration').value = elapsed;
+            document.getElementById('exDistance').value = distance;
+
+            // Auto-add to today's exercise log as 'Running'
+            // Use addExercise logic for cardio
+            const workout = {
+                type: 'cardio',
+                name: 'Running',
+                calories: Math.round(10 * elapsed * 1.2),
+                sets: 0,
+                reps: 0,
+                weight: 0,
+                duration: elapsed,
+                distance: parseFloat(distance)
+            };
+            try {
+                await dbInstance.addWorkout(workout);
+                showToast('Run added to today\'s exercises!', 'success');
+                await loadWorkouts();
+                await updateEnergySummary();
+            } catch (err) {
+                showToast('Failed to add run: ' + err.message, 'error');
+            }
+        });
+
+        // Helper for time formatting
+        function formatDuration(ms) {
+            const totalSec = Math.floor(ms / 1000);
+            const min = Math.floor(totalSec / 60);
+            const sec = totalSec % 60;
+            return `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+        }
+        // Haversine formula for distance in km
+        function haversine(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+    });
+    </script>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout Log - Gym Health</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: #f8f8f8;
+            color: #000;
+            padding-top: 80px;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #fff;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #333 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo-title {
+            font-size: 20px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #000;
+            line-height: 1.1;
+        }
+
+        .logo-subtitle {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #555;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 14px;
+            transition: color 0.2s;
+            writing-mode: horizontal-tb;
+            text-orientation: mixed;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            color: #000;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .date-display {
+            font-weight: 700;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* Add Exercise Card */
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eee;
+            margin-bottom: 30px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .exercise-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .dashboard-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .span-2 {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-columns {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #666;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: #000;
+        }
+
+        .btn-add {
+            padding: 10px 20px;
+            background: #000;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            height: 40px;
+            /* Match input height roughly */
+        }
+
+        .btn-add:hover {
+            opacity: 0.9;
+        }
+
+        /* Log List Items */
+        .log-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            transition: transform 0.2s;
+        }
+
+        .log-item:hover {
+            transform: translateX(5px);
+            border-color: #ddd;
+        }
+
+        .log-info {
+            flex-grow: 1;
+        }
+
+        .log-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .log-details {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .log-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 120px;
+            justify-content: flex-end;
+        }
+
+        .log-cals {
+            font-weight: 700;
+            font-size: 14px;
+            color: #d32f2f;
+            /* Default red for loss */
+            white-space: nowrap;
+        }
+
+        .exercise-info h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .exercise-stats {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .btn-delete {
+            background: transparent;
+            border: none;
+            color: #ff5252;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 18px;
+            padding: 5px 10px;
+        }
+
+        .btn-delete:hover {
+            color: #d32f2f;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .exercise-form {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-add {
+                width: 100%;
+            }
+        }
+
+
+
+        .nav-time {
+            display: flex;
+            align-items: center;
+            font-family: 'Roboto', sans-serif;
+            font-weight: 500;
+            font-size: 14px;
+            color: #333;
+            margin-right: 20px;
+            padding: 6px 15px;
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 50px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .nav-time:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        /* Hamburger Menu */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 5px;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: #333;
+            border-radius: 2px;
+            transition: 0.3s;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(10px, 10px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 70px;
+            }
+
+            .navbar {
+                padding: 15px 20px;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+
+            .nav-links {
+                position: fixed;
+                left: 0;
+                top: 60px;
+                width: 100%;
+                flex-direction: column;
+                background: white;
+                display: none;
+                gap: 0;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                z-index: 99;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-link {
+                padding: 12px 20px;
+                border-bottom: 1px solid #f0f0f0;
+                font-size: 12px;
+            }
+
+            .nav-time {
+                border: none;
+                padding: 12px 20px;
+                margin-right: 0;
+                background: transparent;
+                box-shadow: none;
+                font-size: 10px;
+                border-bottom: 1px solid #f0f0f0;
+            }
+
+            .container {
+                margin: 20px auto;
+                padding: 0 15px;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .dashboard-columns {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .card {
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+
+            .exercise-form {
+                grid-template-columns: 1fr;
+            }
+
+            .result-value {
+                font-size: 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding-top: 55px;
+            }
+
+            .navbar {
+                padding: 12px 15px;
+            }
+
+            .logo-title {
+                font-size: 13px;
+            }
+
+            .nav-links {
+                top: 55px;
+            }
+
+            .nav-link {
+                padding: 10px 15px;
+                font-size: 11px;
+            }
+
+            .nav-time {
+                padding: 10px 15px;
+                font-size: 9px;
+            }
+
+            .container {
+                margin: 15px auto;
+                padding: 0 10px;
+            }
+
+            .page-title {
+                font-size: 18px;
+                margin-bottom: 20px;
+            }
+
+            .page-header {
+                margin-bottom: 20px;
+            }
+
+            .card {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .card-title {
+                font-size: 14px;
+                margin-bottom: 15px;
+            }
+
+            .form-group label {
+                font-size: 11px;
+            }
+
+            .form-input {
+                font-size: 14px;
+                padding: 10px;
+            }
+
+            .btn-add {
+                font-size: 12px;
+                padding: 10px 16px;
+            }
+
+            .log-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .log-title {
+                font-size: 14px;
+            }
+
+            .log-details {
+                font-size: 12px;
+            }
+
+            .log-actions {
+                width: 100%;
+                justify-content: flex-start;
+                gap: 8px;
+                min-width: auto;
+            }
+
+            .dashboard-columns {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 90%;
+            max-width: 400px;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: #333;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            font-size: 14px;
+            font-weight: 500;
+            pointer-events: auto;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.success {
+            background: #2e7d32;
+            /* Green */
+        }
+
+        .toast.error {
+            background: #d32f2f;
+            /* Red */
+        }
+
+        .toast.info {
+            background: #0288d1;
+            /* Blue */
+        }
+
+        /* Loading State */
+        .btn-add.loading {
+            opacity: 0.7;
+            cursor: not-allowed;
+            position: relative;
+            color: transparent;
+        }
+
+        .btn-add.loading::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #fff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes spin {
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        /* Mobile Safe Area */
+        body {
+            padding-top: calc(80px + env(safe-area-inset-top));
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
+
+        .navbar {
+            padding-top: max(15px, env(safe-area-inset-top));
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <nav class="navbar">
+        <a href="home.html" class="logo">
+            <div class="logo-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6.5 6.5h11v11h-11z" fill="none" />
+                    <path d="M17.5 12h3M3.5 12h3M12 3.5v3M12 17.5v3" />
+                    <circle cx="12" cy="12" r="3" fill="#fff" stroke="none" />
+                </svg>
+            </div>
+            <div class="logo-text">
+                <span class="logo-title" data-lang="app_name">GYM HEALTH</span>
+                <span class="logo-subtitle">FITNESS TRACKER</span>
+            </div>
+        </a>
+        <button class="hamburger" id="mobileMenuBtn" onclick="toggleMobileMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="nav-links" id="navLinks">
+            <div id="clock" class="nav-time">00:00:00</div>
+            <a href="home.html" class="nav-link" data-lang="nav_home">Home</a>
+            <a href="friends.html" class="nav-link" data-lang="nav_friends">Friends<span id="friendRequestBadge"
+                    style="display:none;background:#ef4444;color:#fff;font-size:11px;padding:2px 6px;border-radius:10px;margin-left:5px;"></span></a>
+            <a href="profile.html" class="nav-link" data-lang="nav_profile">Profile</a>
+            <a href="#" onclick="logout()" class="nav-link" data-lang="nav_logout">Logout</a>
+            <select id="languageSelect" onchange="changeLanguage(this.value)"
+                style="padding: 5px 10px; border-radius: 20px; border: 1px solid #ddd; background: #fff; cursor: pointer; font-size: 13px; font-weight: 500;">
+                <option value="en">EN</option>
+                <option value="zh">中文</option>
+            </select>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title" data-lang="log_title">Workout Log</h1>
+                <div class="date-display" id="currentDate">Daily Log</div>
+            </div>
+            <!-- Optional: History Button or Calendar Picker could go here -->
+        </div>
+
+        <!-- Energy Summary -->
+        <div class="card">
+            <div class="card-title" data-lang="sec_energy_balance">Daily Energy Balance</div>
+            <div style="display: flex; justify-content: space-around; text-align: center; gap: 20px;">
+                <div>
+                    <div style="font-size: 14px; color: #666; margin-bottom: 5px;" data-lang="label_energy_gain">ENERGY
+                        GAIN (FOOD)</div>
+                    <div style="font-size: 24px; font-weight: 900; color: #2e7d32;" id="totalGain">0 kcal</div>
+                </div>
+                <div style="font-size: 30px; color: #ccc;">-</div>
+                <div>
+                    <div style="font-size: 14px; color: #666; margin-bottom: 5px;" data-lang="label_energy_lost">ENERGY
+                        LOST (WORKOUT)</div>
+                    <div style="font-size: 24px; font-weight: 900; color: #d32f2f;" id="totalLoss">0 kcal</div>
+                </div>
+                <div style="font-size: 30px; color: #ccc;">=</div>
+                <div>
+                    <div style="font-size: 14px; color: #666; margin-bottom: 5px;" data-lang="label_net_cals">NET
+                        CALORIES</div>
+                    <div style="font-size: 24px; font-weight: 900;" id="netCalories">0 kcal</div>
+                </div>
+                <!-- Protein Stat -->
+                <div style="border-left: 1px solid #eee; padding-left: 20px;">
+                    <div style="font-size: 14px; color: #666; margin-bottom: 5px;" data-lang="label_protein">PROTEIN
+                    </div>
+                    <div style="font-size: 24px; font-weight: 900; color: #1976d2;" id="totalProtein">0g</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-columns">
+            <!-- Left Column: Food -->
+            <div class="column">
+                <div class="card">
+                    <div class="card-title" data-lang="sec_add_food">Add Food (Energy Gain)</div>
+                    <form class="exercise-form" id="foodForm" onsubmit="addFood(event)">
+                        <div class="form-group span-2">
+                            <label data-lang="label_food_name">Food Name</label>
+                            <input type="text" class="form-input" id="foodName" placeholder="e.g. Chicken Rice"
+                                required>
+                        </div>
+                        <div class="form-group span-2">
+                            <label data-lang="label_mass">Mass (g)</label>
+                            <input type="number" class="form-input" id="foodWeight" placeholder="100" value="100"
+                                required min="1">
+                        </div>
+                        <button type="submit" class="btn-add span-2" data-lang="btn_add_food">Add Food</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-title" data-lang="sec_todays_meals">Today's Meals</div>
+                    <div id="foodListContainer">
+                        <p class="empty-state" data-lang="msg_no_food">No food logged yet today.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Exercise -->
+            <div class="column">
+                <div class="card">
+                    <div class="card-title" data-lang="sec_add_exercise">Add Exercise</div>
+
+                    <!-- Type Selection -->
+                    <div class="type-selector"
+                        style="display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 5px;">
+                        <div class="type-option active" onclick="selectType('weights')" id="type-weights"
+                            style="cursor: pointer; padding: 10px 15px; background: #f0f0f0; border-radius: 20px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; transition: all 0.2s;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 7h12a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v0a4 4 0 0 1 4-4Z" />
+                                <path d="M6 7V4" />
+                                <path d="M18 7V4" />
+                                <path d="M6 15v3" />
+                                <path d="M18 15v3" />
+                            </svg>
+                            <span data-lang="type_weights">Weights</span>
+                        </div>
+                        <div class="type-option" onclick="selectType('cardio')" id="type-cardio"
+                            style="cursor: pointer; padding: 10px 15px; background: #fff; border: 1px solid #eee; border-radius: 20px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; transition: all 0.2s;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 16l2-2 4 4 4-8-2-2 4-4" />
+                                <path d="M5 2h5" />
+                                <path d="M5 22l4-8" />
+                            </svg>
+                            <span data-lang="type_running">Running</span>
+                        </div>
+                        <div class="type-option" onclick="selectType('swimming')" id="type-swimming"
+                            style="cursor: pointer; padding: 10px 15px; background: #fff; border: 1px solid #eee; border-radius: 20px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; transition: all 0.2s;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M2 13.5c0-1.7 1.5-2.5 3-2.5 2.5 0 2.5 4 6 4 2.5 0 3-3.5 6-3.5 2.5 0 3 2.5 3 2.5" />
+                                <path
+                                    d="M2 17.5c0-1.7 1.5-2.5 3-2.5 2.5 0 2.5 4 6 4 2.5 0 3-3.5 6-3.5 2.5 0 3 2.5 3 2.5" />
+                                <circle cx="5.5" cy="5.5" r="2.5" />
+                                <path d="M9.5 8.5L14 3l5 2" />
+                            </svg>
+                            <span data-lang="type_swimming">Swimming</span>
+                        </div>
+                        <div class="type-option" onclick="selectType('other')" id="type-other"
+                            style="cursor: pointer; padding: 10px 15px; background: #fff; border: 1px solid #eee; border-radius: 20px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; transition: all 0.2s;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                            </svg>
+                            <span data-lang="type_other">Other</span>
+                        </div>
+                    </div>
+
+                    <form class="exercise-form" id="workoutForm" onsubmit="addExercise(event)">
+                        <input type="hidden" id="exType" value="weights">
+
+                        <div class="form-group span-2">
+                            <label data-lang="label_ex_name">Exercise Name</label>
+                            <input type="text" class="form-input" id="exName"
+                                data-lang-placeholder="placeholder_ex_name" placeholder="e.g. Bench Press" required>
+                        </div>
+
+                        <!-- Weights/Strength Fields -->
+                        <div class="form-group field-weights">
+                            <label data-lang="label_sets">Sets</label>
+                            <input type="number" class="form-input" id="exSets" placeholder="0" min="1">
+                        </div>
+                        <div class="form-group field-weights">
+                            <label data-lang="label_reps">Reps</label>
+                            <input type="number" class="form-input" id="exReps" placeholder="0" min="1">
+                        </div>
+                        <div class="form-group field-weights span-2">
+                            <label data-lang="label_weight_plain">Weight (kg)</label>
+                            <input type="number" class="form-input" id="exWeight" placeholder="0">
+                        </div>
+
+                        <!-- Cardio/Duration Fields -->
+                        <div class="form-group field-cardio" style="display: none;">
+                            <label data-lang="label_duration">Duration (min)</label>
+                            <input type="number" class="form-input" id="exDuration" placeholder="30" min="1">
+                        </div>
+                        <div class="form-group field-cardio" style="display: none;">
+                            <label data-lang="label_distance">Distance (km)</label>
+                            <input type="number" class="form-input" id="exDistance" placeholder="5" step="0.1">
+                        </div>
+
+                        <!-- Location Tracker for Running/Walking -->
+                        <div class="form-group field-cardio" id="locationTrackerContainer" style="display: none; margin-top: 16px;">
+                            <label style="font-weight: bold;">Live Location Tracker</label>
+                            <div id="trackerStatus" style="margin-bottom: 8px; color: #666; font-size: 0.95em;">Status: <span id="trackerStatusText">Idle</span></div>
+                            <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 8px;">
+                                <button type="button" class="btn-add" id="startTrackerBtn">Start</button>
+                                <button type="button" class="btn-add" id="stopTrackerBtn" style="display:none; background:#d32f2f;">Stop</button>
+                                <span id="trackerTime" style="font-weight: 500; color: #333;">00:00</span>
+                                <span id="trackerDistance" style="font-weight: 500; color: #333;">0.00 km</span>
+                            </div>
+                        </div>
+
+                        <!-- Manual Calories -->
+                        <div class="form-group field-manual" style="display: none;">
+                            <label data-lang="label_calories_burned">Calories Burned</label>
+                            <input type="number" class="form-input" id="exManualCals" placeholder="200" min="1">
+                        </div>
+
+                        <button type="submit" class="btn-add span-2" data-lang="btn_add_exercise">Add Exercise</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-title" data-lang="sec_todays_exercises">Today's Exercises</div>
+                    <div id="workoutListContainer">
+                        <p class="empty-state" data-lang="msg_no_exercise">No exercises logged yet today. Let's get to
+                            work!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Libraries -->
+    <script src="translations.js"></script>
+    <script src="database.js"></script>
+
+    <!-- Main Logic -->
+    <script>
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('navLinks');
+            const hamburger = document.getElementById('mobileMenuBtn');
+            navLinks.classList.toggle('active');
+            hamburger.classList.toggle('active');
+        }
+
+        // Close menu when clicking on a link
+        window.addEventListener('DOMContentLoaded', () => {
+            const navLinks = document.getElementById('navLinks');
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            if (navLinks && mobileMenuBtn) {
+                navLinks.querySelectorAll('.nav-link').forEach(link => {
+                    link.addEventListener('click', () => {
+                        navLinks.classList.remove('active');
+                        mobileMenuBtn.classList.remove('active');
+                    });
+                });
+            }
+        });
+
+        // Init DB
+        const dbInstance = new GymDatabase();
+        let currentUser = null;
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Start Clock immediately
+            updateTime();
+            setInterval(updateTime, 1000);
+
+            const savedLang = localStorage.getItem('appLanguage') || 'en';
+            if (document.getElementById('languageSelect')) {
+                document.getElementById('languageSelect').value = savedLang;
+            }
+            applyTranslations();
+
+            currentUser = dbInstance.getCurrentUser();
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Location Tracker Setup
+            setupLocationTracker();
+
+            // Check friend requests
+            async function checkFriendRequests() {
+                if (!currentUser) return;
+                try {
+                    const res = await fetch(`/api/friends/requests/${currentUser.email}`);
+                    const requests = await res.json();
+                    const badge = document.getElementById('friendRequestBadge');
+                    if (badge && requests.length > 0) {
+                        badge.textContent = requests.length;
+                        badge.style.display = 'inline';
+                    } else if (badge) {
+                        badge.style.display = 'none';
+                    }
+                } catch (err) { }
+            }
+            checkFriendRequests();
+            setInterval(checkFriendRequests, 30000);
+
+            // Set Date Display
+            const now = new Date();
+            const lang = localStorage.getItem('appLanguage') || 'en';
+            const timeZone = dbInstance.getUserTimeZone();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: timeZone };
+            const dateEl = document.getElementById('currentDate');
+            if (dateEl) dateEl.textContent = now.toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', options);
+
+            try {
+                await Promise.all([
+                    loadWorkouts(),
+                    loadFood(),
+                    updateEnergySummary()
+                ]);
+            } catch (err) {
+                console.error("Failed to load today's data:", err);
+                showToast("Failed to load data. Please check your connection.", 'error');
+            }
+        });
+
+        // Translation Support
+        function changeLanguage(lang) {
+            localStorage.setItem('appLanguage', lang);
+            document.documentElement.lang = lang;
+            applyTranslations();
+            // Optional: Refresh any page-specific dynamic text if not handled by renderers
+            loadWorkouts();
+            loadFood();
+            updateEnergySummary();
+        }
+
+        function applyTranslations() {
+            if (typeof applyLanguage === 'function') {
+                const lang = localStorage.getItem('appLanguage') || 'en';
+                applyLanguage(lang);
+
+                // Extra: Update exercise name placeholder based on current type (if not handled by translations.js)
+                const exTypeInput = document.getElementById('exType');
+                const exNameInput = document.getElementById('exName');
+                if (exTypeInput && exNameInput) {
+                    const currentType = exTypeInput.value;
+                    const t = translations[lang] || translations['en'];
+                    if (currentType === 'weights') {
+                        exNameInput.placeholder = t.placeholder_weights || "e.g. Bench Press";
+                    } else if (currentType === 'cardio') {
+                        exNameInput.placeholder = t.placeholder_cardio || "e.g. Jogging";
+                    } else if (currentType === 'swimming') {
+                        exNameInput.placeholder = t.placeholder_swimming || "e.g. Freestyle Laps";
+                    } else if (currentType === 'other') {
+                        exNameInput.placeholder = t.placeholder_other || "e.g. Yoga / Stretching";
+                    }
+                }
+            } else {
+                // Fallback if translations.js is not yet loaded
+                const lang = localStorage.getItem('appLanguage') || 'en';
+                const t = translations[lang] || translations['en'];
+
+                document.querySelectorAll('[data-lang]').forEach(el => {
+                    const key = el.getAttribute('data-lang');
+                    if (t[key]) el.textContent = t[key];
+                });
+
+                document.querySelectorAll('[data-lang-placeholder]').forEach(el => {
+                    const key = el.getAttribute('data-lang-placeholder');
+                    if (t[key]) el.placeholder = t[key];
+                });
+            }
+        }
+
+        async function updateEnergySummary() {
+            try {
+                // Use DB for today's data
+                const dateStr = new Date().toISOString().split('T')[0];
+                const workoutsData = await dbInstance.getWorkouts(dateStr);
+                const foodsData = await dbInstance.getFoods(dateStr);
+
+                const workouts = Array.isArray(workoutsData) ? workoutsData : [];
+                const foods = Array.isArray(foodsData) ? foodsData : [];
+
+                let totalLoss = 0;
+                workouts.forEach(w => totalLoss += parseInt(w.calories || w.cals || 0));
+
+                let totalGain = 0;
+                let totalProtein = 0;
+                foods.forEach(f => {
+                    totalGain += parseInt(f.calories || f.cals || 0);
+                    totalProtein += parseInt(f.protein || 0);
+                });
+
+                document.getElementById('totalGain').textContent = totalGain + ' kcal';
+                document.getElementById('totalLoss').textContent = totalLoss + ' kcal';
+                document.getElementById('totalProtein').textContent = totalProtein + 'g';
+
+                const net = totalGain - totalLoss;
+                const netEl = document.getElementById('netCalories');
+                netEl.style.color = net > 0 ? '#2e7d32' : (net < 0 ? '#d32f2f' : '#000');
+            } catch (err) {
+                console.warn('Failed to update energy summary:', err);
+                // Optional: showToast('Failed to update energy summary', 'error');
+            }
+        }
+
+        // Type Selection Logic
+        function selectType(type) {
+            // Get current language translations
+            const lang = localStorage.getItem('appLanguage') || 'en';
+            const t = translations[lang] || translations['en'];
+
+            // Update UI State
+            document.querySelectorAll('.type-option').forEach(el => {
+                el.style.background = '#fff';
+            });
+            document.getElementById('type-' + type).style.background = '#f0f0f0';
+            document.getElementById('exType').value = type;
+
+            // Hide all specific fields
+            document.querySelectorAll('.field-weights, .field-cardio, .field-manual').forEach(el => el.style.display = 'none');
+
+            // Show relevant fields and set translated placeholder
+            if (type === 'weights') {
+                document.querySelectorAll('.field-weights').forEach(el => el.style.display = 'block');
+                document.getElementById('exName').placeholder = t.placeholder_weights || "e.g. Bench Press";
+                document.getElementById('locationTrackerContainer').style.display = 'none';
+            } else if (type === 'cardio' || type === 'swimming') {
+                document.querySelectorAll('.field-cardio').forEach(el => el.style.display = 'block');
+                document.getElementById('exName').placeholder = type === 'swimming'
+                    ? (t.placeholder_swimming || "e.g. Freestyle Laps")
+                    : (t.placeholder_cardio || "e.g. Jogging");
+                document.getElementById('locationTrackerContainer').style.display = 'block';
+            } else {
+                document.querySelectorAll('.field-manual').forEach(el => el.style.display = 'block');
+                document.getElementById('exName').placeholder = t.placeholder_other || "e.g. Yoga / Stretching";
+                document.getElementById('locationTrackerContainer').style.display = 'none';
+            }
+        }
+        // --- Location Tracker Logic ---
+        function setupLocationTracker() {
+            const startBtn = document.getElementById('startTrackerBtn');
+            const stopBtn = document.getElementById('stopTrackerBtn');
+            const statusText = document.getElementById('trackerStatusText');
+            const timeEl = document.getElementById('trackerTime');
+            const distEl = document.getElementById('trackerDistance');
+
+            let watchId = null;
+            let tracking = false;
+            let startTime = null;
+            let timerInterval = null;
+            let lastPosition = null;
+            let totalDistance = 0;
+
+            function resetTracker() {
+                tracking = false;
+                startTime = null;
+                lastPosition = null;
+                totalDistance = 0;
+                timeEl.textContent = '00:00';
+                distEl.textContent = '0.00 km';
+                statusText.textContent = 'Idle';
+                stopBtn.style.display = 'none';
+                startBtn.style.display = 'inline-block';
+                if (timerInterval) clearInterval(timerInterval);
+                if (watchId) navigator.geolocation.clearWatch(watchId);
+            }
+
+            function formatDuration(ms) {
+                const totalSec = Math.floor(ms / 1000);
+                const min = Math.floor(totalSec / 60);
+                const sec = totalSec % 60;
+                return `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+            }
+
+            function haversine(lat1, lon1, lat2, lon2) {
+                // Returns distance in km
+                const R = 6371;
+                const dLat = (lat2 - lat1) * Math.PI / 180;
+                const dLon = (lon2 - lon1) * Math.PI / 180;
+                const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                          Math.sin(dLon/2) * Math.sin(dLon/2);
+                const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                return R * c;
+            }
+
+
+            // Reset tracker on page load/type change
+            resetTracker();
+        }
+
+        async function loadWorkouts() {
+            const dateStr = new Date().toISOString().split('T')[0];
+            const workoutsData = await dbInstance.getWorkouts(dateStr);
+            const container = document.getElementById('workoutListContainer');
+
+            const lang = localStorage.getItem('appLanguage') || 'en';
+            const t = translations[lang] || translations['en'];
+
+            const workouts = Array.isArray(workoutsData) ? workoutsData : [];
+
+            if (workouts.length === 0) {
+                container.innerHTML = `<p class="empty-state" data-lang="msg_no_exercise">${t.msg_no_exercise || 'No exercises logged yet today.'}</p>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            workouts.forEach((workout) => {
+                const item = document.createElement('div');
+                item.className = 'log-item';
+
+                // Format time
+                const timeStr = formatTime(workout.timestamp);
+
+                // Format Details based on Type
+                let details = '';
+                let icon = '';
+
+                if (workout.type === 'cardio') {
+                    // Running Icon
+                    icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#666"><path d="M4 16l2-2 4 4 4-8-2-2 4-4"/><path d="M5 2h5"/><path d="M5 22l4-8"/></svg>';
+                    details = `${workout.distance}km in ${workout.duration} mins`;
+                } else if (workout.type === 'swimming') {
+                    // Swimming Icon
+                    icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#666"><path d="M2 13.5c0-1.7 1.5-2.5 3-2.5 2.5 0 2.5 4 6 4 2.5 0 3-3.5 6-3.5 2.5 0 3 2.5 3 2.5"/><path d="M2 17.5c0-1.7 1.5-2.5 3-2.5 2.5 0 2.5 4 6 4 2.5 0 3-3.5 6-3.5 2.5 0 3 2.5 3 2.5"/><circle cx="5.5" cy="5.5" r="2.5"/><path d="M9.5 8.5L14 3l5 2"/></svg>';
+                    details = `${workout.distance}km in ${workout.duration} mins`;
+                } else if (workout.type === 'other') {
+                    // Bolt Icon
+                    icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#666"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>';
+                    details = `Manual Entry`;
+                } else {
+                    // Default Weights Icon
+                    icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#666"><path d="M6 7h12a4 4 0 0 1 4 4v0a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4v0a4 4 0 0 1 4-4Z"/><path d="M6 7V4"/><path d="M18 7V4"/><path d="M6 15v3"/><path d="M18 15v3"/></svg>';
+                    details = `${workout.sets} sets × ${workout.reps} reps @ ${workout.weight}kg`;
+                }
+
+                item.innerHTML = `
+                    <div class="log-info">
+                        <div class="log-title">
+                            <span style="margin-right:5px;">${icon}</span> ${workout.name}
+                            <span style="font-size:0.8em; color:#999; font-weight:normal; margin-left:8px;">${timeStr}</span>    
+                        </div>
+                        <div class="log-details">${details}</div>
+                    </div>
+                    <div class="log-actions">
+                        <div class="log-cals">-${workout.calories} kcal</div>
+                        <button class="btn-delete" onclick="deleteWorkout(${workout.id})">×</button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // Toast Notification System
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span>${message}</span>`;
+
+            // Close button
+            const closeBtn = document.createElement('span');
+            closeBtn.innerHTML = '&times;';
+            closeBtn.style.cursor = 'pointer';
+            closeBtn.style.fontSize = '18px';
+            closeBtn.onclick = () => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            };
+            toast.appendChild(closeBtn);
+
+            container.appendChild(toast);
+
+            // Trigger animation
+            requestAnimationFrame(() => {
+                toast.classList.add('show');
+            });
+
+            // Auto dismiss
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, 4000);
+        }
+
+
+
+        async function addExercise(e) {
+            e.preventDefault();
+
+            const type = document.getElementById('exType').value;
+            const name = document.getElementById('exName').value;
+            let calories = 0;
+            let details = {};
+
+            if (type === 'weights') {
+                const sets = parseInt(document.getElementById('exSets').value) || 0;
+                const reps = parseInt(document.getElementById('exReps').value) || 0;
+                const weight = parseInt(document.getElementById('exWeight').value) || 0;
+
+                // Base: 10 kcal per set + Volume Bonus
+                calories = Math.round(sets * reps * (weight > 0 ? weight * 0.05 : 0.5));
+                if (calories < 10) calories = 10; // Min
+
+                details = { sets, reps, weight };
+            } else if (type === 'cardio' || type === 'swimming') {
+                const duration = parseInt(document.getElementById('exDuration').value) || 0;
+                const distance = parseFloat(document.getElementById('exDistance').value) || 0;
+
+                const mets = type === 'swimming' ? 8 : 10;
+                calories = Math.round(mets * duration * 1.2);
+
+                details = { sets: 0, reps: 0, weight: 0, duration, distance }; // Default for schema compat
+            } else {
+                calories = parseInt(document.getElementById('exManualCals').value) || 0;
+                details = { sets: 0, reps: 0, weight: 0 };
+            }
+
+            const workout = {
+                type: type,
+                name: name,
+                calories: calories,
+                ...details
+            };
+
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.textContent;
+
+            // Set Loading State
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            try {
+                await dbInstance.addWorkout(workout);
+
+                // Reset Form and Update
+                document.getElementById('workoutForm').reset();
+                document.getElementById('exType').value = type;
+
+                document.getElementById('exName').focus();
+
+                // Show Success Toast
+                showToast('Exercise added successfully!', 'success');
+
+                await loadWorkouts();
+                await updateEnergySummary();
+            } catch (err) {
+                console.error("Failed to add exercise:", err);
+                showToast("Failed to add exercise: " + err.message, 'error');
+            } finally {
+                // Reset Button State
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        }
+
+        async function deleteWorkout(id) {
+            await dbInstance.deleteWorkout(id);
+            await loadWorkouts();
+            await updateEnergySummary();
+        }
+
+        // Food Logic
+        async function loadFood() {
+            const dateStr = new Date().toISOString().split('T')[0];
+            const foodsData = await dbInstance.getFoods(dateStr);
+            const container = document.getElementById('foodListContainer');
+
+            const lang = localStorage.getItem('appLanguage') || 'en';
+            const t = translations[lang] || translations['en'];
+
+            const foods = Array.isArray(foodsData) ? foodsData : [];
+
+            if (foods.length === 0) {
+                container.innerHTML = `<p class="empty-state" data-lang="msg_no_food">${t.msg_no_food || 'No food logged yet today.'}</p>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            foods.forEach((food) => {
+                const item = document.createElement('div');
+                item.className = 'log-item';
+
+                // Format time
+                const timeStr = formatTime(food.timestamp);
+
+                item.innerHTML = `
+                    <div class="log-info">
+                        <div class="log-title">
+                            ${food.name}
+                            <span style="font-size:0.8em; color:#999; font-weight:normal; margin-left:8px;">${timeStr}</span>
+                        </div>
+                        <div class="log-details">${food.mass || food.weight || 0}g • ${food.protein}g Protein</div>
+                    </div>
+                    <div class="log-actions">
+                        <div class="log-cals" style="color: #2e7d32;">+${food.calories} kcal</div>
+                        <button class="btn-delete" onclick="deleteFood(${food.id})">×</button>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        async function addFood(e) {
+            e.preventDefault();
+            const name = document.getElementById('foodName').value;
+            const weight = parseInt(document.getElementById('foodWeight').value);
+
+            const nutrientInfo = estimateNutrition(name);
+            // Calculate based on 100g baseline
+            const factor = weight / 100;
+            const calories = Math.round(nutrientInfo.cals * factor);
+            const protein = Math.round(nutrientInfo.protein * factor);
+
+            const food = { name, calories, protein, mass: weight };
+
+            const btn = e.target.querySelector('button[type="submit"]');
+
+            // Set Loading State
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            try {
+                await dbInstance.addFood(food);
+
+                document.getElementById('foodForm').reset();
+                document.getElementById('foodWeight').value = 100; // Reset to default
+                document.getElementById('foodName').focus();
+
+                // Show Success Toast
+                showToast('Food added successfully!', 'success');
+
+                await loadFood();
+                await updateEnergySummary();
+            } catch (err) {
+                console.error("Failed to add food:", err);
+                showToast("Failed to add food: " + err.message, 'error');
+            } finally {
+                // Reset Button State
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        }
+
+        // Smart Nutrition Estimator (Values per 100g)
+        function estimateNutrition(infoName) {
+            const lowerName = infoName.toLowerCase();
+
+            // Database of Nutrition PER 100g (English + Chinese keywords)
+            const db = [
+                // Proteins
+                { keys: ['chicken breast', 'chicken', '鸡胸', '雞胸', '鷄胸', '鸡肉', '雞肉'], cals: 165, protein: 31 },
+                { keys: ['chicken thigh', '鸡腿', '雞腿'], cals: 209, protein: 26 },
+                { keys: ['chicken wing', '鸡翅', '雞翅'], cals: 203, protein: 30 },
+                { keys: ['beef', 'steak', '牛肉', '牛排'], cals: 250, protein: 26 },
+                { keys: ['pork', '猪肉', '豬肉', '排骨'], cals: 242, protein: 27 },
+                { keys: ['lamb', '羊肉'], cals: 294, protein: 25 },
+                { keys: ['duck', '鸭肉', '鴨肉'], cals: 337, protein: 19 },
+                { keys: ['egg', 'eggs', '蛋', '鸡蛋', '雞蛋'], cals: 143, protein: 13 },
+                { keys: ['tofu', '豆腐'], cals: 76, protein: 8 },
+
+                // Seafood
+                { keys: ['salmon', '三文鱼', '三文魚', '鮭魚', '鲑鱼'], cals: 208, protein: 20 },
+                { keys: ['tuna', '金枪鱼', '金槍魚', '吞拿鱼'], cals: 132, protein: 28 },
+                { keys: ['shrimp', 'prawn', '虾', '蝦'], cals: 99, protein: 24 },
+                { keys: ['fish', '鱼', '魚'], cals: 206, protein: 22 },
+                { keys: ['crab', '蟹', '螃蟹'], cals: 97, protein: 19 },
+
+                // Carbs
+                { keys: ['rice', 'white rice', '米饭', '米飯', '白饭', '白飯'], cals: 130, protein: 2.7 },
+                { keys: ['brown rice', '糙米'], cals: 112, protein: 2.3 },
+                { keys: ['fried rice', '炒饭', '炒飯'], cals: 163, protein: 4.5 },
+                { keys: ['noodle', '面', '麵', '面条', '麵條', '拉面', '拉麵'], cals: 138, protein: 4.5 },
+                { keys: ['pasta', 'spaghetti', '意大利面', '意粉'], cals: 131, protein: 5 },
+                { keys: ['bread', 'toast', '面包', '麵包', '吐司'], cals: 265, protein: 9 },
+                { keys: ['potato', 'potatoes', '土豆', '马铃薯', '薯仔'], cals: 77, protein: 2 },
+                { keys: ['sweet potato', '番薯', '红薯', '地瓜'], cals: 86, protein: 1.6 },
+                { keys: ['oats', 'oatmeal', '燕麦', '燕麥'], cals: 389, protein: 16.9 },
+
+                // Fruits
+                { keys: ['banana', '香蕉'], cals: 89, protein: 1.1 },
+                { keys: ['apple', '苹果', '蘋果'], cals: 52, protein: 0.3 },
+                { keys: ['orange', '橙', '橙子'], cals: 47, protein: 0.9 },
+                { keys: ['grape', '葡萄'], cals: 69, protein: 0.7 },
+                { keys: ['watermelon', '西瓜'], cals: 30, protein: 0.6 },
+                { keys: ['mango', '芒果'], cals: 60, protein: 0.8 },
+                { keys: ['strawberry', '草莓'], cals: 32, protein: 0.7 },
+
+                // Vegetables
+                { keys: ['broccoli', '西兰花', '西蘭花'], cals: 34, protein: 2.8 },
+                { keys: ['spinach', '菠菜'], cals: 23, protein: 2.9 },
+                { keys: ['carrot', '胡萝卜', '紅蘿蔔'], cals: 41, protein: 0.9 },
+                { keys: ['cabbage', '白菜', '包菜', '椰菜'], cals: 25, protein: 1.3 },
+                { keys: ['salad', 'vegetable', 'veg', '蔬菜', '沙拉'], cals: 25, protein: 1 },
+
+                // Dairy
+                { keys: ['milk', '牛奶', '鮮奶'], cals: 50, protein: 3.4 },
+                { keys: ['cheese', '芝士', '奶酪'], cals: 402, protein: 25 },
+                { keys: ['yogurt', 'greek', '酸奶', '乳酪'], cals: 59, protein: 10 },
+                { keys: ['whey', 'protein shake', 'powder', '蛋白粉'], cals: 370, protein: 75 },
+
+                // Fast Food / Prepared
+                { keys: ['burger', 'hamburger', '汉堡', '漢堡'], cals: 250, protein: 15 },
+                { keys: ['pizza', '披萨', '比薩'], cals: 266, protein: 11 },
+                { keys: ['fries', 'chips', '薯条', '薯條'], cals: 312, protein: 3.4 },
+                { keys: ['fried chicken', '炸鸡', '炸雞'], cals: 246, protein: 19 },
+                { keys: ['dumpling', '饺子', '餃子', '水饺'], cals: 160, protein: 7 },
+                { keys: ['sushi', '寿司', '壽司'], cals: 150, protein: 6 },
+                { keys: ['ramen', '拉面', '拉麵'], cals: 190, protein: 8 },
+                { keys: ['dim sum', '点心', '點心'], cals: 180, protein: 6 },
+                { keys: ['bao', 'bun', '包子', '馒头', '饅頭'], cals: 223, protein: 7 },
+
+                // Drinks
+                { keys: ['coffee', '咖啡'], cals: 1, protein: 0.1 },
+                { keys: ['coke', 'soda', '可乐', '可樂', '汽水'], cals: 38, protein: 0 },
+                { keys: ['juice', '果汁'], cals: 45, protein: 0.5 },
+                { keys: ['tea', '茶'], cals: 1, protein: 0 },
+                { keys: ['beer', '啤酒'], cals: 43, protein: 0.5 },
+
+                // Snacks
+                { keys: ['chocolate', '巧克力', '朱古力'], cals: 546, protein: 5 },
+                { keys: ['cookie', 'biscuit', '饼干', '餅乾', '曲奇'], cals: 488, protein: 6 },
+                { keys: ['chips', 'crisps', '薯片'], cals: 536, protein: 7 },
+                { keys: ['nuts', 'almond', 'peanut', '坚果', '堅果', '杏仁', '花生'], cals: 607, protein: 21 }
+            ];
+
+            // Default fallback (Generic Meal per 100g)
+            let result = { cals: 200, protein: 10 };
+
+            // Find best match (longer matches first for accuracy)
+            const sortedDb = db.sort((a, b) => {
+                const maxA = Math.max(...a.keys.map(k => k.length));
+                const maxB = Math.max(...b.keys.map(k => k.length));
+                return maxB - maxA;
+            });
+
+            for (let item of sortedDb) {
+                if (item.keys.some(k => lowerName.includes(k))) {
+                    return { cals: item.cals, protein: item.protein };
+                }
+            }
+
+            return result;
+        }
+
+        async function deleteFood(id) {
+            await dbInstance.deleteFood(id);
+            await loadFood();
+            await updateEnergySummary();
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                dbInstance.logout();
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Helper
+        function formatTime(isoStr) {
+            if (!isoStr) return '';
+            try {
+                const date = new Date(isoStr);
+                const timeZone = dbInstance.getUserTimeZone();
+                return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: timeZone });
+            } catch (e) { return ''; }
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const timeZone = dbInstance.getUserTimeZone();
+
+            // Format Date: "Mon, Jan 11"
+            const dateOptions = { weekday: 'short', month: 'short', day: 'numeric', timeZone: timeZone };
+            const dateString = now.toLocaleDateString('en-US', dateOptions);
+
+            // Format Time: "06:05:00 PM"
+            const timeOptions = {
+                hour12: true,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                timeZone: timeZone
+            };
+            const timeString = now.toLocaleTimeString('en-US', timeOptions);
+
+            const clock = document.getElementById('clock');
+            if (clock) {
+                // Clean text design
+                clock.innerHTML = `<span style="color:#666; font-weight:500;">${dateString}</span> <span style="margin: 0 8px; color:#ddd;">|</span> <span style="font-weight:700; color:#000;">${timeString}</span>`;
+            }
+        }
+    </script>
+    <script src="chat-widget.js"></script>
+</body>
+
+</html>

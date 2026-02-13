@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Gym Health</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #000;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .logo-container {
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .logo-icon {
+            font-size: 48px;
+            /* Placeholder for shark logo look-alike */
+            transform: rotate(-10deg);
+            display: inline-block;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+            color: #000;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            line-height: 1.5;
+            color: #555;
+            margin-bottom: 30px;
+            max-width: 380px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+            position: relative;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 1px solid #dcdcdc;
+            border-radius: 4px;
+            /* Minimal rounding */
+            color: #000;
+            background: #fff;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: #000;
+        }
+
+        .form-input::placeholder {
+            color: #757575;
+        }
+
+        .password-toggle-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            width: 24px;
+            height: 24px;
+            fill: #757575;
+        }
+
+        .forgot-password {
+            display: block;
+            text-align: right;
+            font-size: 14px;
+            color: #000;
+            text-decoration: underline;
+            margin-top: -12px;
+            margin-bottom: 30px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: #000;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            /* Pill shape */
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: scale(1.01);
+        }
+
+        .switch-form {
+            margin-top: 25px;
+            font-size: 15px;
+            color: #000;
+        }
+
+        .switch-link {
+            color: #000;
+            text-decoration: underline;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Error Message */
+        .error-message {
+            background: #ffe6e6;
+            /* Very light red */
+            color: #d32f2f;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            text-align: left;
+            display: none;
+            border: 1px solid #ffcccc;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* View handling */
+        .form-view {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .form-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Password container for eye icon */
+        .password-wrapper {
+            position: relative;
+        }
+
+        /* Password Requirements Box */
+        .password-requirements {
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #555;
+            display: none;
+        }
+
+        .password-requirements.visible {
+            display: block;
+        }
+
+        .requirement-list {
+            list-style: none;
+            padding-left: 0;
+            margin-top: 10px;
+        }
+
+        .requirement-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            color: #555;
+            line-height: 1.4;
+        }
+
+        .requirement-item.valid {
+            color: #2e7d32;
+            /* Green */
+        }
+
+        .requirement-item svg {
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            fill: #bdbdbd;
+            /* Gray by default */
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .requirement-item.valid svg {
+            fill: #2e7d32;
+        }
+
+        .sub-requirements {
+            margin-left: 10px;
+            margin-top: 5px;
+            padding-left: 14px;
+            border-left: 1px solid #eee;
+        }
+
+        /* Mobile Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .main-container {
+                max-width: 100%;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .subtitle {
+                font-size: 14px;
+            }
+
+            .form-input {
+                padding: 12px;
+                font-size: 16px;
+                /* Prevents zoom on iOS */
+            }
+
+            .btn {
+                padding: 14px;
+                font-size: 14px;
+            }
+
+            .password-requirements {
+                padding: 12px;
+                font-size: 13px;
+            }
+
+            .requirement-item {
+                margin-bottom: 6px;
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo-icon {
+                font-size: 36px;
+            }
+
+            .logo-container {
+                margin-bottom: 20px;
+            }
+
+            h1 {
+                font-size: 18px;
+                margin-bottom: 12px;
+            }
+
+            .subtitle {
+                font-size: 13px;
+                margin-bottom: 20px;
+            }
+
+            .form-group {
+                margin-bottom: 16px;
+            }
+
+            .form-input {
+                padding: 12px;
+                font-size: 16px;
+                border-radius: 8px;
+            }
+
+            .btn {
+                padding: 14px;
+                font-size: 13px;
+                border-radius: 25px;
+            }
+
+            .forgot-password {
+                font-size: 12px;
+                margin-bottom: 20px;
+            }
+
+            .switch-form {
+                font-size: 13px;
+                margin-top: 20px;
+            }
+
+            .password-requirements {
+                padding: 10px;
+                font-size: 12px;
+            }
+
+            .requirement-item {
+                font-size: 12px;
+                margin-bottom: 5px;
+            }
+
+            .requirement-item svg {
+                width: 14px;
+                height: 14px;
+            }
+        }
+
+        /* Server Settings Modal */
+        .settings-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .settings-content {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 400px;
+            text-align: left;
+        }
+
+        .settings-content h3 {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .settings-icon {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            fill: #ccc;
+            z-index: 100;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Server Settings Icon -->
+    <svg class="settings-icon" viewBox="0 0 24 24" onclick="toggleSettings()">
+        <path
+            d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+    </svg>
+
+    <!-- Settings Modal -->
+    <div class="settings-modal" id="settingsModal">
+        <div class="settings-content">
+            <h3>Server Connection Settings</h3>
+            <div class="form-group">
+                <label style="font-size:12px; color:#666;">Current Detection: <span id="detectedUrl"></span></label>
+                <input type="text" id="manualUrl" class="form-input" style="margin-top:10px;"
+                    placeholder="Enter API URL (e.g. http://192.168.1.15:3000/api)">
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button class="btn" style="padding:10px; border-radius:4px;" onclick="saveSettings()">Save &
+                    Restart</button>
+                <button class="btn" style="padding:10px; border-radius:4px; background:#666;"
+                    onclick="toggleSettings()">Cancel</button>
+            </div>
+            <button class="btn" style="padding:10px; margin-top:10px; background:#d32f2f; border-radius:4px;"
+                onclick="resetSettings()">Reset to Auto</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Login View -->
+        <div class="form-view active" id="loginForm">
+            <div class="logo-container">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6.5 17h11" />
+                    <path d="M6 20v-2a6 6 0 1 1 12 0v2" />
+                    <path d="M6 4v2a6 6 0 0 1 12 0V4" />
+                    <line x1="9" x2="15" y1="9" y2="9" />
+                    <line x1="9" x2="15" y1="13" y2="13" />
+                </svg>
+            </div>
+
+            <h1 data-lang="login_title">GYM HEALTH LOGIN</h1>
+            <p class="subtitle" data-lang="login_subtitle">
+                Access your personalized workout plans and track your progress.
+            </p>
+
+            <div class="error-message" id="loginError"></div>
+
+            <form id="loginFormElement" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <input type="email" class="form-input" id="loginEmail" placeholder="Email address*" required>
+                </div>
+                <div class="form-group password-wrapper">
+                    <input type="password" class="form-input" id="loginPassword" placeholder="Password*" required>
+                    <svg class="password-toggle-icon" viewBox="0 0 24 24"
+                        onclick="togglePassword('loginPassword', this)">
+                        <path
+                            d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
+                    </svg>
+                </div>
+
+                <a class="forgot-password" href="#" data-lang="link_forgot_password">Forgot password?</a>
+
+                <button type="submit" class="btn" data-lang="btn_login">LOG IN</button>
+            </form>
+
+            <div class="switch-form">
+                <span data-lang="txt_no_account">Don't have an account?</span> <span class="switch-link"
+                    onclick="showSignup()" data-lang="link_join_now">Sign up</span>
+            </div>
+        </div>
+
+        <!-- Signup View -->
+        <div class="form-view" id="signupForm">
+            <div class="logo-container">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6.5 17h11" />
+                    <path d="M6 20v-2a6 6 0 1 1 12 0v2" />
+                    <path d="M6 4v2a6 6 0 0 1 12 0V4" />
+                    <line x1="9" x2="15" y1="9" y2="9" />
+                    <line x1="9" x2="15" y1="13" y2="13" />
+                </svg>
+            </div>
+
+            <h1 data-lang="signup_title">CREATE ACCOUNT</h1>
+            <p class="subtitle" data-lang="signup_subtitle">
+                Join the community and start your transformation today.
+            </p>
+
+            <div class="error-message" id="signupError"></div>
+
+            <form id="signupFormElement" onsubmit="handleSignup(event)">
+                <div class="form-group">
+                    <input type="text" class="form-input" id="signupName" placeholder="Full Name*" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" class="form-input" id="signupEmail" placeholder="Email address*" required>
+                </div>
+                <div class="form-group password-wrapper">
+                    <input type="password" class="form-input" id="signupPassword" placeholder="Password (min 10 chars)*"
+                        required minlength="10" onfocus="showRequirements()" oninput="validatePassword()">
+                    <svg class="password-toggle-icon" viewBox="0 0 24 24"
+                        onclick="togglePassword('signupPassword', this)">
+                        <path
+                            d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
+                    </svg>
+                </div>
+
+                <!-- Password Requirements Box -->
+                <div class="password-requirements" id="passwordRequirements">
+                    <p style="font-weight: 500; margin-bottom: 10px; color: #333;" data-lang="pw_must_contain">Your
+                        password must contain:</p>
+                    <ul class="requirement-list">
+                        <li class="requirement-item" id="req-length">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                            </svg>
+                            <span data-lang="pw_min_chars">At least 10 characters</span>
+                        </li>
+                        <li class="requirement-item" id="req-combo">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                            </svg>
+                            <div>
+                                <span data-lang="pw_combo">At least 3 of the following:</span>
+                                <ul class="requirement-list sub-requirements">
+                                    <li class="requirement-item" id="req-lower">
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                                        </svg>
+                                        <span data-lang="pw_lower">Lower case letters (a-z)</span>
+                                    </li>
+                                    <li class="requirement-item" id="req-upper">
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                                        </svg>
+                                        <span data-lang="pw_upper">Upper case letters (A-Z)</span>
+                                    </li>
+                                    <li class="requirement-item" id="req-number">
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                                        </svg>
+                                        <span data-lang="pw_number">Numbers (0-9)</span>
+                                    </li>
+                                    <li class="requirement-item" id="req-special">
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                                        </svg>
+                                        <span data-lang="pw_special">Special characters (e.g. !@#$%^&*)</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="form-group password-wrapper">
+                    <input type="password" class="form-input" id="signupConfirmPassword" placeholder="Confirm Password*"
+                        required>
+                    <svg class="password-toggle-icon" viewBox="0 0 24 24"
+                        onclick="togglePassword('signupConfirmPassword', this)">
+                        <path
+                            d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
+                    </svg>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label
+                        style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: #555; cursor: pointer;">
+                        <input type="checkbox" required style="margin-top: 2px; flex-shrink: 0;">
+                        <span>
+                            <span data-lang="txt_terms">Tick here to receive emails about our products, apps, sales,
+                                exclusive content and more. See our </span>
+                            <a href="#" style="color:black; text-decoration: underline;"
+                                data-lang="link_privacy">Privacy Policy</a> and
+                            <a href="#" style="color:black; text-decoration: underline;" data-lang="link_terms">Terms of
+                                Use</a>.
+                        </span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn" data-lang="btn_signup">CREATE ACCOUNT</button>
+            </form>
+
+            <div class="switch-form">
+                <span data-lang="txt_have_account">Already have an account?</span> <span class="switch-link"
+                    onclick="showLogin()" data-lang="link_login">Log in</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Original Scripts -->
+    <script src="translations.js"></script>
+    <script src="database.js"></script>
+    <script>
+        // Password visibility toggle
+        function togglePassword(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === "password") {
+                input.type = "text";
+                // Optionally change visual of icon, e.g., strike-through
+            } else {
+                input.type = "password";
+            }
+        }
+
+        function showRequirements() {
+            document.getElementById('passwordRequirements').classList.add('visible');
+        }
+
+        let isPasswordValid = false;
+
+        function validatePassword() {
+            const password = document.getElementById('signupPassword').value;
+
+            // Criteria
+            const hasLength = password.length >= 10;
+            const hasLower = /[a-z]/.test(password);
+            const hasUpper = /[A-Z]/.test(password);
+            const hasNumber = /[0-9]/.test(password);
+            const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password); // Broad special char check
+
+            // Count categories met
+            const categoriesMet = [hasLower, hasUpper, hasNumber, hasSpecial].filter(Boolean).length;
+            const hasCategories = categoriesMet >= 3;
+
+            // UI Updates
+            updateRequirementUI('req-length', hasLength);
+            updateRequirementUI('req-lower', hasLower);
+            updateRequirementUI('req-upper', hasUpper);
+            updateRequirementUI('req-number', hasNumber);
+            updateRequirementUI('req-special', hasSpecial);
+            updateRequirementUI('req-combo', hasCategories);
+
+            isPasswordValid = hasLength && hasCategories;
+        }
+
+        function updateRequirementUI(elementId, isValid) {
+            const el = document.getElementById(elementId);
+            if (isValid) {
+                el.classList.add('valid');
+            } else {
+                el.classList.remove('valid');
+            }
+        }
+
+        // Store users in localStorage (handled by database.js now)
+        // db.init() handles defaults
+
+        function showLogin() {
+            document.getElementById('loginForm').classList.add('active');
+            document.getElementById('signupForm').classList.remove('active');
+            document.getElementById('loginError').classList.remove('show');
+            document.getElementById('signupError').classList.remove('show');
+        }
+
+        function showSignup() {
+            document.getElementById('signupForm').classList.add('active');
+            document.getElementById('loginForm').classList.remove('active');
+            document.getElementById('loginError').classList.remove('show');
+            document.getElementById('signupError').classList.remove('show');
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+
+            try {
+                await db.login(email, password);
+                // Redirect to home page
+                window.location.href = 'home.html';
+            } catch (err) {
+                const lang = localStorage.getItem('appLanguage') || 'en';
+                const t = translations[lang] || translations['en'];
+                errorDiv.textContent = t.msg_login_error;
+                errorDiv.classList.add('show');
+            }
+        }
+
+        async function handleSignup(event) {
+            event.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+            const errorDiv = document.getElementById('signupError');
+
+            // Force validation check
+            validatePassword();
+            if (!isPasswordValid) {
+                errorDiv.textContent = 'Please Ensure your password meets all requirements.';
+                errorDiv.classList.add('show');
+                return;
+            }
+
+            // Validate passwords match
+            if (password !== confirmPassword) {
+                errorDiv.textContent = 'Passwords do not match. Please try again.';
+                errorDiv.classList.add('show');
+                return;
+            }
+
+            // Create new user (ID assigned by DB)
+            const newUser = {
+                name: name,
+                email: email,
+                password: password,
+                title: 'Fitness Health Calculator',
+                phone: '',
+                location: '',
+                memberSince: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' }),
+                streak: 1,
+                lastLoginDate: new Date().toLocaleDateString('en-CA'),
+                gender: '',
+                birthday: '',
+                age: '',
+                height: '',
+                weight: '',
+                avatar: 'images/default_avatar.png',
+                countryCode: 'US' // Default country code
+            };
+
+            try {
+                await db.signup(newUser);
+                // Redirect to home page
+                window.location.href = 'home.html';
+            } catch (err) {
+                errorDiv.textContent = err.message || 'Error signing up.';
+                errorDiv.classList.add('show');
+            }
+        }
+
+        // Check if user is already logged in
+        window.addEventListener('DOMContentLoaded', async function () {
+            // Update settings UI
+            document.getElementById('detectedUrl').textContent = db.API_URL;
+            document.getElementById('manualUrl').value = localStorage.getItem('manual_api_url') || '';
+
+            const currentUser = db.getCurrentUser();
+            if (currentUser) {
+                window.location.href = 'home.html';
+            }
+        });
+
+        function toggleSettings() {
+            const modal = document.getElementById('settingsModal');
+            modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
+        }
+
+        function saveSettings() {
+            const url = document.getElementById('manualUrl').value.trim();
+            if (url) {
+                localStorage.setItem('manual_api_url', url);
+            } else {
+                localStorage.removeItem('manual_api_url');
+            }
+            window.location.reload();
+        }
+
+        function resetSettings() {
+            localStorage.removeItem('manual_api_url');
+            window.location.reload();
+        }
+    </script>
+</body>
+
+</html>
